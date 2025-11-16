@@ -52,7 +52,9 @@ export default function Voting() {
   });
 
   // Filter out user's own goals - only show other users' goals to review
-  const othersGoalsInReview = goalsInReview.filter((goal: any) => goal.userId !== userPrincipal);
+  const othersGoalsInReview = userPrincipal
+    ? goalsInReview.filter((goal: any) => goal.userId !== userPrincipal)
+    : [];
 
   // Set selected goal from URL parameter
   useEffect(() => {
@@ -161,13 +163,13 @@ export default function Voting() {
                 </label>
                 <select
                   id="goal-select"
-                  value={selectedGoalId || ''}
+                  value={selectedGoalId?.toString() || ''}
                   onChange={(e) => setSelectedGoalId(e.target.value ? Number(e.target.value) : null)}
                   className="flex h-10 rounded-md border border-input bg-background px-3 py-2 text-sm"
                 >
                   <option value="">Choose a goal to review...</option>
                   {othersGoalsInReview.map((goal: any) => (
-                    <option key={goal.id} value={goal.id}>
+                    <option key={goal.id} value={String(goal.id)}>
                       Goal #{goal.id} - {goal.title}
                     </option>
                   ))}
@@ -188,7 +190,7 @@ export default function Voting() {
           ) : (
             <div className="grid grid-cols-1 gap-4">
               {othersGoalsInReview
-                .filter((goal: any) => !selectedGoalId || goal.id === selectedGoalId)
+                .filter((goal: any) => !selectedGoalId || Number(goal.id) === selectedGoalId)
                 .map((goal: any) => (
                   <Card key={goal.id} className="border-yellow-500/50">
                     <CardHeader>

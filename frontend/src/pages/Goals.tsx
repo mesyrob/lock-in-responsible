@@ -179,8 +179,12 @@ export default function Goals() {
   const userHasSubmittedGoals = goals.length > 0;
 
   // Separate own goals in review from others
-  const myGoalsInReview = goalsInReview.filter((goal: any) => goal.userId === userPrincipal);
-  const othersGoalsInReview = goalsInReview.filter((goal: any) => goal.userId !== userPrincipal);
+  const myGoalsInReview = userPrincipal
+    ? goalsInReview.filter((goal: any) => goal.userId === userPrincipal)
+    : [];
+  const othersGoalsInReview = userPrincipal
+    ? goalsInReview.filter((goal: any) => goal.userId !== userPrincipal)
+    : [];
 
   // Community section helpers
   const scrollToCommunity = () => {
@@ -634,13 +638,13 @@ export default function Goals() {
                           </label>
                           <select
                             id="review-goal-select"
-                            value={selectedReviewGoalId || ''}
+                            value={selectedReviewGoalId?.toString() || ''}
                             onChange={(e) => setSelectedReviewGoalId(e.target.value ? Number(e.target.value) : null)}
                             className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                           >
                             <option value="">Choose a goal to review...</option>
                             {othersGoalsInReview.map((goal: any) => (
-                              <option key={goal.id} value={goal.id}>
+                              <option key={goal.id} value={String(goal.id)}>
                                 Goal #{goal.id} - {goal.title}
                               </option>
                             ))}
@@ -648,7 +652,7 @@ export default function Goals() {
                         </div>
 
                         {selectedReviewGoalId && (() => {
-                          const selectedGoal = othersGoalsInReview.find((g: any) => g.id === selectedReviewGoalId);
+                          const selectedGoal = othersGoalsInReview.find((g: any) => Number(g.id) === selectedReviewGoalId);
                           return selectedGoal ? (
                             <div className="space-y-4 p-4 border rounded-lg bg-muted/50">
                               <div>
